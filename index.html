@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flame & Forge - Urban Street Food Truck Template</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // --- TAILWIND CONFIGURATION ---
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Custom colors derived from the 'flame and charcoal' aesthetic
+                        'charcoal-dark': '#1A1A1A',
+                        'flame-red': '#EF4444',
+                        'fire-orange': '#F59E0B',
+                        'glass-light': 'rgba(255, 255, 255, 0.08)',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    // Custom animation for glowing CTA button
+                    animation: {
+                        'pulse-glow': 'pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        'pulse-glow': {
+                            '0%, 100%': { boxShadow: '0 0 0px 0px rgba(239, 68, 68, 0.7)' },
+                            '50%': { boxShadow: '0 0 10px 5px rgba(239, 68, 68, 0.9)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ensures smooth scrolling for anchor links */
+        html { scroll-behavior: smooth; }
+        /* Apply the custom font globally */
+        body { font-family: 'Inter', sans-serif; }
+        /* Style for the glass effect panels */
+        .glass-panel {
+            background-color: rgba(255, 255, 255, 0.08); /* glass-light */
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        /* Custom scrollbar for a sleek look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #333; }
+        ::-webkit-scrollbar-thumb { background: #EF4444; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #F59E0B; }
+    </style>
+</head>
+<body class="bg-charcoal-dark text-gray-100 font-sans">
+
+    <!-- --- JAVASCRIPT CONFIGURATION OBJECT (START) --- -->
+    <script>
+        const config = {
+            // Branding & Colors
+            brandName: "Flame & Forge",
+            tagline: "Unleashing Urban Flavor. Every Stop is a Drop.",
+            accentColor: "flame-red",
+            darkColor: "charcoal-dark",
+
+            // CTA & Links
+            orderNowLink: "#online-ordering",
+            findTodayLink: "#schedule",
+            primaryCtaText: "🔥 ORDER NOW",
+            secondaryCtaText: "📍 FIND TODAY",
+
+            // Schedule (Day names must be full name for internal logic)
+            schedule: [
+                { day: "Monday", short: "Mon", location: "Closed for Prep", time: "N/A", coords: null },
+                { day: "Tuesday", short: "Tue", location: "Downtown Central Plaza", time: "11:00 AM - 2:00 PM", nextDropHour: 11, coords: { lat: 34.0522, lon: -118.2437 } },
+                { day: "Wednesday", short: "Wed", location: "Tech Park Loop", time: "11:30 AM - 1:30 PM", nextDropHour: 11, coords: { lat: 34.0435, lon: -118.2673 } },
+                { day: "Thursday", short: "Thu", location: "University Green", time: "11:00 AM - 3:00 PM", nextDropHour: 11, coords: { lat: 34.0222, lon: -118.2863 } },
+                { day: "Friday", short: "Fri", location: "Southside Brewery Co.", time: "4:00 PM - 9:00 PM", nextDropHour: 16, coords: { lat: 34.0188, lon: -118.2563 } },
+                { day: "Saturday", short: "Sat", location: "Farmers Market (All Day)", time: "9:00 AM - 4:00 PM", nextDropHour: 9, coords: { lat: 34.0322, lon: -118.2393 } },
+                { day: "Sunday", short: "Sun", location: "Private Event - Book Yours!", time: "N/A", coords: null }
+            ],
+
+            // Menu Items
+            menu: [
+                { name: "The OG Smashburger", desc: "Double patty, smoked cheddar, house aioli, brioche bun.", price: 14.50, tags: ["Best Seller", "Beef", "Gluten"] },
+                { name: "Firecracker Tacos", desc: "Spicy pulled pork, kimchi slaw, sriracha drizzle (3 pcs).", price: 13.00, tags: ["Spicy", "Pork", "GF Option"] },
+                { name: "Vegan Street Dog", desc: "All-plant frank, relish, mustard, pickled onions, artisan bun.", price: 12.00, tags: ["Vegan", "New", "Soy"] },
+                { name: "Loaded Truffle Fries", desc: "Hand-cut fries, parmesan, truffle oil, fresh herbs.", price: 9.00, tags: ["Side", "Veggie", "Dairy"] },
+                { name: "Spicy Chicken Katsu", desc: "Crispy chicken, curry mayo, sticky rice, nori dust.", price: 15.00, tags: ["Popular", "Chicken"] },
+            ],
+
+            // Specials Banner
+            specialBanner: {
+                active: true,
+                title: "Daily Drop: Black Garlic Brisket Sandwiches!",
+                subtitle: "Limited to 50 servings per day. Get yours before we sell out!",
+                link: "#menu"
+            },
+
+            // Online Ordering Providers
+            orderingProviders: [
+                { name: "DoorDash", icon: "🍱", link: "#", color: "bg-red-700 hover:bg-red-600" },
+                { name: "UberEats", icon: "🛵", link: "#", color: "bg-green-600 hover:bg-green-500" },
+                { name: "Our App (Pickup Only)", icon: "📲", link: "#", color: "bg-fire-orange hover:bg-orange-400" }
+            ],
+
+            // Contact/Social
+            email: "info@flameandforge.com",
+            phone: "(555) 505-FOOD",
+            socialLinks: [
+                { name: "Instagram", icon: "📸", url: "#" },
+                { name: "Facebook", icon: "📘", url: "#" },
+                { name: "TikTok", icon: "🎵", url: "#" }
+            ],
+
+            // FAQ
+            faq: [
+                { q: "Do you offer catering?", a: "Yes, we handle events from 20 to 500 people. Fill out our inquiry form for a custom quote! We bring the full street food experience to you." },
+                { q: "Are there gluten-free or vegan options?", a: "Many of our items can be modified. Just let the crew know when you order, or check the 'GF Option' and 'Vegan' tags on the menu." },
+                { q: "What is the best time to avoid the line?", a: "Try to come right when we open or after 1:30 PM on weekdays. Friday nights are our busiest!" }
+            ],
+
+            // Placeholder Images
+            imageUrls: {
+                hero: "https://placehold.co/1200x800/1E3A8A/FFFFFF?text=Flame+%26+Forge+Food+Truck",
+                gallery1: "https://placehold.co/800x600/EF4444/FFFFFF?text=Dish+A+-+Smashburger",
+                gallery2: "https://placehold.co/800x600/F59E0B/FFFFFF?text=Dish+B+-+Tacos",
+                gallery3: "https://placehold.co/800x600/34D399/1A1A1A?text=Truck+Action+Shot",
+                gallery4: "https://placehold.co/800x600/60A5FA/FFFFFF?text=Chef+Prep+Shot",
+                about: "https://placehold.co/800x600/374151/FFFFFF?text=The+Crew+Story"
+            }
+        };
+    </script>
+    <!-- --- JAVASCRIPT CONFIGURATION OBJECT (END) --- -->
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-50 glass-panel shadow-2xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="#" class="text-3xl font-extrabold tracking-tight text-flame-red">
+                    <span id="nav-brand-name"></span>
+                </a>
+                
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex space-x-6 lg:space-x-10">
+                    <a href="#menu" class="text-lg font-medium hover:text-flame-red transition duration-300">Menu</a>
+                    <a href="#schedule" class="text-lg font-medium hover:text-flame-red transition duration-300">Schedule</a>
+                    <a href="#online-ordering" class="text-lg font-medium hover:text-flame-red transition duration-300">Order</a>
+                    <a href="#catering" class="text-lg font-medium hover:text-flame-red transition duration-300">Catering</a>
+                    <a href="#about" class="text-lg font-medium hover:text-flame-red transition duration-300">About</a>
+                </nav>
+
+                <!-- Primary CTA (Desktop/Tablet) -->
+                <a id="nav-cta-desktop" href="#" class="hidden md:inline-flex items-center px-6 py-3 border border-transparent text-lg font-bold rounded-xl shadow-xl transition duration-500 bg-flame-red hover:bg-fire-orange text-white transform hover:scale-105 animate-pulse-glow">
+                    <!-- Text will be set by JS -->
+                </a>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-button" class="md:hidden p-2 rounded-lg text-gray-100 hover:text-flame-red focus:outline-none focus:ring-2 focus:ring-flame-red">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden absolute top-20 left-0 w-full bg-charcoal-dark border-t border-gray-700 shadow-2xl">
+            <div class="px-4 pt-2 pb-3 space-y-2 sm:px-3 flex flex-col items-center">
+                <a href="#menu" class="block py-2 text-xl font-medium text-center hover:text-flame-red transition duration-300 w-full" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Menu</a>
+                <a href="#schedule" class="block py-2 text-xl font-medium text-center hover:text-flame-red transition duration-300 w-full" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Schedule</a>
+                <a href="#online-ordering" class="block py-2 text-xl font-medium text-center hover:text-flame-red transition duration-300 w-full" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Order Online</a>
+                <a href="#catering" class="block py-2 text-xl font-medium text-center hover:text-flame-red transition duration-300 w-full" onclick="document.getElementById('mobile-menu').classList.add('hidden')">Catering</a>
+                <a href="#about" class="block py-2 text-xl font-medium text-center hover:text-flame-red transition duration-300 w-full" onclick="document.getElementById('mobile-menu').classList.add('hidden')">About</a>
+                <a id="nav-cta-mobile" href="#" class="w-11/12 text-center my-4 py-3 border border-transparent text-lg font-bold rounded-xl shadow-lg transition duration-300 bg-fire-orange hover:bg-flame-red text-white">
+                    <!-- Text will be set by JS -->
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="hero" class="relative overflow-hidden pt-20 md:pt-28">
+            <div class="absolute inset-0 z-0 opacity-20 bg-cover bg-center" style="background-image: url('${config.imageUrls.hero}');"></div>
+            <div class="relative z-10 max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+                <div class="w-full lg:w-3/4 xl:w-2/3 glass-panel p-6 sm:p-10 rounded-3xl shadow-2xl">
+                    <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tighter leading-tight text-white">
+                        <span id="hero-brand-name" class="block text-flame-red drop-shadow-lg"></span>
+                        <span class="block mt-2">Where Flavor Meets The Streets.</span>
+                    </h1>
+                    <p id="hero-tagline" class="mt-4 sm:mt-6 text-xl sm:text-2xl font-light text-gray-300 max-w-lg"></p>
+
+                    <!-- Main CTA Group -->
+                    <div class="mt-8 sm:mt-10 flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <a id="primary-cta" href="#" class="text-center w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 border border-transparent text-xl font-bold rounded-full shadow-2xl transition duration-500 bg-flame-red hover:bg-fire-orange text-white transform hover:scale-105 animate-pulse-glow">
+                            <!-- Text will be set by JS -->
+                        </a>
+                        <a id="secondary-cta" href="#" class="text-center w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 border border-white text-xl font-bold rounded-full shadow-lg transition duration-300 bg-transparent hover:bg-white hover:text-charcoal-dark text-white">
+                            <!-- Text will be set by JS -->
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Specials Banner / Limited Drops -->
+        <section id="specials-banner" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 hidden">
+            <a id="specials-link" href="#" class="block w-full rounded-2xl bg-fire-orange text-charcoal-dark p-4 sm:p-6 text-center shadow-2xl transform transition duration-500 hover:scale-[1.01] hover:shadow-fire-orange/50">
+                <p class="text-sm font-semibold uppercase opacity-90">Daily Special - Limited Drop</p>
+                <h2 id="specials-title" class="text-xl sm:text-2xl font-extrabold mt-1"></h2>
+                <p id="specials-subtitle" class="mt-1 text-base font-medium"></p>
+            </a>
+        </section>
+
+        <!-- Live Route Schedule and Countdown -->
+        <section id="schedule" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+            <h2 class="text-4xl font-extrabold text-flame-red text-center mb-10">Live Route & Schedule</h2>
+            <div class="grid lg:grid-cols-2 gap-8">
+                
+                <!-- Countdown & Current Status -->
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl shadow-xl flex flex-col justify-between">
+                    <p class="text-2xl font-bold text-gray-300 mb-4">Current Status</p>
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-gray-700 pb-4 mb-4">
+                        <p class="text-xl font-semibold">Today's Location:</p>
+                        <p id="current-location" class="text-xl font-extrabold text-fire-orange"></p>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-gray-700 pb-4 mb-4">
+                        <p class="text-xl font-semibold">Hours:</p>
+                        <p id="current-hours" class="text-xl font-extrabold"></p>
+                    </div>
+
+                    <p id="countdown-text" class="text-2xl font-bold mt-4"></p>
+                    <div id="countdown-timer" class="flex justify-center space-x-4 mt-4">
+                        <div class="text-center">
+                            <span id="days" class="block text-4xl sm:text-5xl font-extrabold text-flame-red">00</span>
+                            <span class="block text-sm uppercase font-semibold text-gray-400">Days</span>
+                        </div>
+                        <div class="text-center">
+                            <span id="hours" class="block text-4xl sm:text-5xl font-extrabold text-flame-red">00</span>
+                            <span class="block text-sm uppercase font-semibold text-gray-400">Hrs</span>
+                        </div>
+                        <div class="text-center">
+                            <span id="minutes" class="block text-4xl sm:text-5xl font-extrabold text-flame-red">00</span>
+                            <span class="block text-sm uppercase font-semibold text-gray-400">Mins</span>
+                        </div>
+                        <div class="text-center">
+                            <span id="seconds" class="block text-4xl sm:text-5xl font-extrabold text-flame-red">00</span>
+                            <span class="block text-sm uppercase font-semibold text-gray-400">Secs</span>
+                        </div>
+                    </div>
+
+                    <!-- Map Toggle -->
+                    <button id="map-toggle" class="mt-6 w-full py-3 bg-gray-700 hover:bg-gray-600 rounded-xl text-white font-semibold transition duration-300">
+                        Show Map View
+                    </button>
+                </div>
+
+                <!-- Weekly Schedule -->
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl shadow-xl">
+                    <p class="text-2xl font-bold text-gray-300 mb-4">This Week's Stops</p>
+                    <div id="schedule-list" class="space-y-3">
+                        <!-- Schedule items injected here by JS -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Map View (Hidden by default) -->
+            <div id="map-container" class="mt-8 h-96 w-full rounded-2xl overflow-hidden glass-panel hidden">
+                <p id="map-placeholder" class="text-center text-xl font-semibold text-gray-400 p-8">
+                    Map integration logic would go here. For the current location, this would show a live pin. 
+                    <br>Current Placeholder Coords: <span id="current-coords">N/A</span>
+                </p>
+            </div>
+        </section>
+
+        <!-- Menu Section -->
+        <section id="menu" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+            <h2 class="text-4xl font-extrabold text-center mb-4">The Forge Menu</h2>
+            <p class="text-xl text-center text-gray-400 mb-12">Bold flavors, handcrafted daily. Every dish is a masterpiece.</p>
+
+            <div id="menu-items-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Menu items injected here by JS -->
+            </div>
+
+            <!-- Full Menu CTA -->
+            <div class="mt-12 text-center">
+                 <a href="#" class="inline-flex items-center px-10 py-4 border border-flame-red text-xl font-bold rounded-full shadow-lg transition duration-300 bg-transparent hover:bg-flame-red text-flame-red hover:text-white">
+                    View Full PDF Menu
+                </a>
+            </div>
+        </section>
+
+        <!-- Online Ordering & Locations/Hours -->
+        <section id="online-ordering" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 bg-charcoal-dark">
+            <div class="grid lg:grid-cols-2 gap-12">
+                
+                <!-- Online Ordering Providers -->
+                <div class="glass-panel p-6 sm:p-10 rounded-3xl shadow-2xl">
+                    <h2 class="text-4xl font-extrabold text-flame-red mb-6">Order For Delivery or Pickup</h2>
+                    <p class="text-lg text-gray-300 mb-8">Click your preferred method below. Delivery prices and fees vary by provider.</p>
+                    <div id="ordering-buttons" class="space-y-4">
+                        <!-- Provider buttons injected here by JS -->
+                    </div>
+                </div>
+
+                <!-- Locations & Hours -->
+                <div class="glass-panel p-6 sm:p-10 rounded-3xl shadow-2xl">
+                    <h2 class="text-4xl font-extrabold text-flame-red mb-6">General Operating Hours</h2>
+                    <div class="space-y-3 text-lg">
+                        <p><span class="font-semibold text-fire-orange">Mon:</span> Closed</p>
+                        <p><span class="font-semibold text-fire-orange">Tue - Thu:</span> 11:00 AM - 2:00 PM (Lunch)</p>
+                        <p><span class="font-semibold text-fire-orange">Fri:</span> 4:00 PM - 9:00 PM (Dinner)</p>
+                        <p><span class="font-semibold text-fire-orange">Sat:</span> 9:00 AM - 4:00 PM (Market)</p>
+                        <p><span class="font-semibold text-fire-orange">Sun:</span> Private Events Only</p>
+                    </div>
+                    <p class="mt-6 text-sm text-gray-400 italic">Note: See the Live Schedule for exact daily locations and times.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Social Proof (Reviews) -->
+        <section id="reviews" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+            <h2 class="text-4xl font-extrabold text-center mb-4">The Street Cred</h2>
+            <div class="text-center mb-12">
+                <span class="text-5xl text-fire-orange">★★★★★</span>
+                <p class="text-xl font-semibold text-gray-300 mt-2">4.9 Star Average from 800+ Reviews</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Review Card 1 -->
+                <div class="glass-panel p-6 rounded-2xl shadow-xl border-l-4 border-flame-red">
+                    <p class="text-2xl text-fire-orange mb-3">★★★★★</p>
+                    <p class="italic text-gray-300">"The OG Smashburger changed my life. Seriously, the best two patties I've ever had. Fast service and always worth the line!"</p>
+                    <p class="mt-4 font-bold text-flame-red">- Sarah K.</p>
+                </div>
+                <!-- Review Card 2 -->
+                <div class="glass-panel p-6 rounded-2xl shadow-xl border-l-4 border-flame-red">
+                    <p class="text-2xl text-fire-orange mb-3">★★★★★</p>
+                    <p class="italic text-gray-300">"Had the Daily Drop (Black Garlic Brisket) and it was transcendent. These guys know flavor. Must follow their schedule closely!"</p>
+                    <p class="mt-4 font-bold text-flame-red">- Mike D.</p>
+                </div>
+                <!-- Review Card 3 -->
+                <div class="glass-panel p-6 rounded-2xl shadow-xl border-l-4 border-flame-red">
+                    <p class="text-2xl text-fire-orange mb-3">★★★★★</p>
+                    <p class="italic text-gray-300">"Love the Vegan Street Dog! It's rare to find a truck that caters to everyone without sacrificing taste. A weekly ritual for me."</p>
+                    <p class="mt-4 font-bold text-flame-red">- Jess L.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Photo Gallery -->
+        <section id="gallery" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+            <h2 class="text-4xl font-extrabold text-center mb-12">The Visual Flavor</h2>
+            <div id="photo-gallery-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- Images injected here by JS -->
+            </div>
+        </section>
+
+        <!-- About The Truck & Crew Story -->
+        <section id="about" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="order-2 lg:order-1 glass-panel p-8 rounded-3xl shadow-2xl">
+                    <p class="text-lg font-semibold uppercase text-fire-orange mb-2">Our Story</p>
+                    <h2 class="text-4xl font-extrabold text-flame-red mb-6">From The Forge to the Curb</h2>
+                    <p class="text-lg mb-4 text-gray-300">Flame & Forge started as a passion project in a small garage, obsessed with elevating street food beyond the ordinary. We believe great food should be accessible, adventurous, and unapologetically bold.</p>
+                    <p class="text-lg text-gray-300">Our crew is a tight-knit family of chefs who believe in quality ingredients, unique spice blends, and the hustle of the urban scene. When you taste our food, you taste the passion of the streets. Come say hi—we're the ones with the massive grill and the smoky air!</p>
+                </div>
+                <div class="order-1 lg:order-2">
+                    <img id="about-image" src="${config.imageUrls.about}" alt="Flame and Forge Crew" class="w-full h-auto object-cover rounded-3xl shadow-2xl transition duration-500 transform hover:scale-[1.02]">
+                </div>
+            </div>
+        </section>
+
+        <!-- Events & Catering Inquiry Form -->
+        <section id="catering" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+            <div class="bg-gray-800 p-8 sm:p-12 rounded-3xl shadow-2xl">
+                <h2 class="text-4xl font-extrabold text-flame-red mb-4 text-center">Book The Forge For Your Event</h2>
+                <p class="text-xl text-center text-gray-300 mb-10">We cater parties, corporate events, and weddings. Let's talk fire.</p>
+                
+                <form id="catering-form" class="max-w-3xl mx-auto space-y-6">
+                    <div class="grid sm:grid-cols-2 gap-6">
+                        <input type="text" placeholder="Your Name" required class="p-4 rounded-xl bg-gray-700 border border-gray-600 text-white focus:ring-flame-red focus:border-flame-red">
+                        <input type="email" placeholder="Email Address" required class="p-4 rounded-xl bg-gray-700 border border-gray-600 text-white focus:ring-flame-red focus:border-flame-red">
+                        <input type="tel" placeholder="Phone Number" required class="p-4 rounded-xl bg-gray-700 border border-gray-600 text-white focus:ring-flame-red focus:border-flame-red">
+                        <input type="date" required class="p-4 rounded-xl bg-gray-700 border border-gray-600 text-gray-400 focus:ring-flame-red focus:border-flame-red">
+                    </div>
+                    <select required class="w-full p-4 rounded-xl bg-gray-700 border border-gray-600 text-gray-400 focus:ring-flame-red focus:border-flame-red">
+                        <option value="">Type of Event?</option>
+                        <option value="corporate">Corporate Lunch/Dinner</option>
+                        <option value="private">Private Party/Celebration</option>
+                        <option value="wedding">Wedding</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <textarea placeholder="Event Details (Location, Estimated Guests, Budget)" rows="4" required class="w-full p-4 rounded-xl bg-gray-700 border border-gray-600 text-white focus:ring-flame-red focus:border-flame-red"></textarea>
+                    
+                    <button type="submit" class="w-full inline-flex items-center justify-center px-8 py-4 border border-transparent text-xl font-bold rounded-full shadow-lg transition duration-300 bg-fire-orange hover:bg-flame-red text-white">
+                        Send Inquiry
+                    </button>
+                    <div id="catering-message" class="mt-4 text-center text-lg font-semibold text-green-400 hidden"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Newsletter & FAQ -->
+        <section id="newsletter-faq" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+            <div class="grid lg:grid-cols-2 gap-12">
+                
+                <!-- Newsletter/SMS Signup -->
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl shadow-xl">
+                    <h2 class="text-3xl font-extrabold text-flame-red mb-4">Never Miss A Drop</h2>
+                    <p class="text-lg text-gray-300 mb-6">Join our list for exclusive menu sneak peeks and location updates.</p>
+                    
+                    <form id="newsletter-form" class="space-y-4">
+                        <input type="email" placeholder="Email Address" required class="w-full p-3 rounded-xl bg-gray-700 border border-gray-600 text-white focus:ring-fire-orange focus:border-fire-orange">
+                        <p class="text-sm text-gray-400">Optional: Receive SMS alerts for limited drops.</p>
+                        <input type="tel" placeholder="Phone Number (Optional)" class="w-full p-3 rounded-xl bg-gray-700 border border-gray-600 text-white focus:ring-fire-orange focus:border-fire-orange">
+                        <button type="submit" class="w-full py-3 border border-transparent text-lg font-bold rounded-xl shadow-lg transition duration-300 bg-fire-orange hover:bg-flame-red text-white">
+                            Sign Up
+                        </button>
+                        <div id="newsletter-message" class="mt-4 text-center text-lg font-semibold text-green-400 hidden"></div>
+                    </form>
+                </div>
+
+                <!-- FAQ -->
+                <div class="glass-panel p-6 sm:p-8 rounded-3xl shadow-xl">
+                    <h2 class="text-3xl font-extrabold text-flame-red mb-6">Quick Q's & A's</h2>
+                    <div id="faq-container" class="space-y-4">
+                        <!-- FAQ items injected here by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-charcoal-dark border-t border-gray-800 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                
+                <!-- Brand & Contact -->
+                <div>
+                    <h3 class="text-xl font-extrabold text-flame-red mb-4" id="footer-brand-name"></h3>
+                    <p class="text-gray-400 mb-2" id="footer-phone"></p>
+                    <p class="text-gray-400" id="footer-email"></p>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#menu" class="hover:text-flame-red transition duration-300">Menu</a></li>
+                        <li><a href="#schedule" class="hover:text-flame-red transition duration-300">Schedule</a></li>
+                        <li><a href="#catering" class="hover:text-flame-red transition duration-300">Catering</a></li>
+                        <li><a href="#about" class="hover:text-flame-red transition duration-300">About Us</a></li>
+                    </ul>
+                </div>
+
+                <!-- Social Links -->
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-4">Follow The Fire</h4>
+                    <div id="social-links-container" class="flex space-x-4 text-3xl">
+                        <!-- Social icons injected here by JS -->
+                    </div>
+                </div>
+
+                <!-- Legal -->
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-4">Legal</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="#" class="hover:text-flame-red transition duration-300">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-flame-red transition duration-300">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-flame-red transition duration-300">Careers</a></li>
+                    </ul>
+                </div>
+
+            </div>
+            
+            <div class="mt-12 pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+                &copy; <span id="current-year"></span> <span id="copyright-brand-name"></span>. All rights reserved. Urban Flavor, Any Street.
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- --- JAVASCRIPT LOGIC --- -->
+    <script>
+        
+        // --- UTILITY FUNCTIONS ---
+        
+        // Function to find the next scheduled stop (for countdown logic)
+        function findNextStop() {
+            const now = new Date();
+            const today = now.getDay(); // 0 for Sunday, 1 for Monday, etc.
+            const currentHour = now.getHours();
+
+            // Days array maps Date.getDay() index to config schedule index (which starts on Monday index 1)
+            const dayMap = [6, 0, 1, 2, 3, 4, 5]; // 0:Sun, 1:Mon, 2:Tue...
+            
+            let nextStop = null;
+            let bestNextDate = null;
+
+            // Loop through the next 7 days to find the earliest stop
+            for (let i = 0; i < 7; i++) {
+                const dayIndex = (today + i) % 7;
+                const configIndex = dayMap[dayIndex];
+                const stop = config.schedule[configIndex];
+                
+                if (stop.coords && stop.nextDropHour !== undefined) {
+                    const dropHour = stop.nextDropHour;
+                    
+                    // Calculate the date for this potential stop
+                    const stopDate = new Date(now);
+                    stopDate.setDate(now.getDate() + i);
+                    stopDate.setHours(dropHour, 0, 0, 0);
+
+                    // If it's today (i=0) and the time hasn't passed, this is the next stop
+                    if (i === 0 && currentHour < dropHour) {
+                        nextStop = stop;
+                        bestNextDate = stopDate;
+                        break;
+                    } 
+                    // If it's a future day (i>0), this is the next stop
+                    else if (i > 0) {
+                        nextStop = stop;
+                        bestNextDate = stopDate;
+                        break;
+                    }
+                }
+            }
+            
+            return { stop: nextStop, date: bestNextDate };
+        }
+
+        // Countdown Timer Logic
+        function updateCountdown() {
+            const { stop, date } = findNextStop();
+
+            if (!stop || !date) {
+                document.getElementById('countdown-timer').innerHTML = '<p class="text-xl text-gray-400">Schedule unavailable or season ended.</p>';
+                return;
+            }
+
+            const now = new Date().getTime();
+            const distance = date.getTime() - now;
+
+            if (distance < 0) {
+                // If countdown finishes, wait 1 second and re-run to find the new next stop
+                setTimeout(updateCountdown, 1000);
+                return;
+            }
+
+            // Time calculations for days, hours, minutes and seconds
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            // Update the display elements
+            document.getElementById('countdown-text').textContent = `${config.nextStopCountdownText} ${stop.short} @ ${stop.location}`;
+            document.getElementById('days').textContent = String(days).padStart(2, '0');
+            document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+
+            // Recursive call every second
+            setTimeout(updateCountdown, 1000);
+        }
+
+        // --- RENDER FUNCTIONS ---
+
+        function renderConfig() {
+            // 1. Hero & Navigation
+            document.getElementById('nav-brand-name').textContent = config.brandName;
+            document.getElementById('hero-brand-name').textContent = config.brandName;
+            document.getElementById('hero-tagline').textContent = config.tagline;
+            document.getElementById('nav-cta-desktop').textContent = config.primaryCtaText;
+            document.getElementById('nav-cta-desktop').href = config.orderNowLink;
+            document.getElementById('nav-cta-mobile').textContent = config.primaryCtaText;
+            document.getElementById('nav-cta-mobile').href = config.orderNowLink;
+            document.getElementById('primary-cta').textContent = config.primaryCtaText;
+            document.getElementById('primary-cta').href = config.orderNowLink;
+            document.getElementById('secondary-cta').textContent = config.secondaryCtaText;
+            document.getElementById('secondary-cta').href = config.findTodayLink;
+
+            // 2. Specials Banner
+            const banner = document.getElementById('specials-banner');
+            if (config.specialBanner.active) {
+                banner.classList.remove('hidden');
+                document.getElementById('specials-title').textContent = config.specialBanner.title;
+                document.getElementById('specials-subtitle').textContent = config.specialBanner.subtitle;
+                document.getElementById('specials-link').href = config.specialBanner.link;
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            // 3. Current Schedule & Map
+            const nowDayIndex = new Date().getDay(); // 0 (Sun) to 6 (Sat)
+            const todayConfigIndex = [6, 0, 1, 2, 3, 4, 5][nowDayIndex]; // Map to 0 (Mon) to 6 (Sun)
+            const todayStop = config.schedule[todayConfigIndex];
+            
+            document.getElementById('current-location').textContent = todayStop.location;
+            document.getElementById('current-hours').textContent = todayStop.time;
+
+            if (todayStop.coords) {
+                document.getElementById('current-coords').textContent = `Lat: ${todayStop.coords.lat}, Lon: ${todayStop.coords.lon}`;
+            } else {
+                document.getElementById('current-coords').textContent = 'N/A';
+            }
+            
+            // 4. Weekly Schedule List
+            const scheduleList = document.getElementById('schedule-list');
+            scheduleList.innerHTML = config.schedule.map((stop, index) => {
+                const isToday = index === todayConfigIndex;
+                return `
+                    <div class="p-3 rounded-xl flex justify-between items-center ${isToday ? 'bg-flame-red/20 border border-flame-red' : 'bg-gray-800'}">
+                        <div class="flex-grow">
+                            <p class="font-bold ${isToday ? 'text-flame-red' : 'text-white'}">${stop.short} (${stop.time})</p>
+                            <p class="text-sm text-gray-400">${stop.location}</p>
+                        </div>
+                        ${stop.coords ? '<span class="text-fire-orange font-extrabold">GO!</span>' : '<span class="text-gray-500">N/A</span>'}
+                    </div>
+                `;
+            }).join('');
+
+            // 5. Menu Items
+            const menuGrid = document.getElementById('menu-items-grid');
+            menuGrid.innerHTML = config.menu.map(item => `
+                <div class="glass-panel p-6 rounded-2xl shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-2xl font-extrabold text-flame-red">${item.name}</h3>
+                            <span class="text-2xl font-extrabold text-fire-orange ml-4">$${item.price.toFixed(2)}</span>
+                        </div>
+                        <p class="text-gray-400 mb-4">${item.desc}</p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            ${item.tags.map(tag => `<span class="px-2 py-1 text-xs font-semibold rounded-full bg-gray-700 text-gray-300">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                    <a href="${config.orderNowLink}" class="mt-4 w-full text-center py-2 text-lg font-bold rounded-xl shadow-md transition duration-300 bg-flame-red hover:bg-fire-orange text-white">
+                        Add to Order
+                    </a>
+                </div>
+            `).join('');
+
+            // 6. Online Ordering Buttons
+            const orderingButtons = document.getElementById('ordering-buttons');
+            orderingButtons.innerHTML = config.orderingProviders.map(provider => `
+                <a href="${provider.link}" class="w-full flex items-center justify-center p-4 rounded-xl text-white font-extrabold text-xl shadow-lg transition duration-300 ${provider.color} transform hover:scale-[1.02]">
+                    <span class="mr-3 text-2xl">${provider.icon}</span> ORDER on ${provider.name}
+                </a>
+            `).join('');
+
+            // 7. Photo Gallery
+            const galleryGrid = document.getElementById('photo-gallery-grid');
+            galleryGrid.innerHTML = Object.values(config.imageUrls).filter((url, index) => index > 0).map(url => `
+                <div class="overflow-hidden rounded-2xl shadow-2xl transition duration-500 transform hover:scale-[1.05] hover:shadow-fire-orange/50">
+                    <img src="${url}" alt="Food Truck Image" class="w-full h-40 md:h-64 object-cover">
+                </div>
+            `).join('');
+
+            // 8. FAQ
+            const faqContainer = document.getElementById('faq-container');
+            faqContainer.innerHTML = config.faq.map((item, index) => `
+                <div class="border-b border-gray-700 pb-4">
+                    <button class="flex justify-between items-center w-full text-left font-bold text-xl text-white hover:text-fire-orange faq-question">
+                        <span>${item.q}</span>
+                        <span class="text-2xl transition-transform duration-300 transform" id="faq-icon-${index}">+</span>
+                    </button>
+                    <p class="mt-2 text-gray-400 hidden faq-answer" id="faq-answer-${index}">${item.a}</p>
+                </div>
+            `).join('');
+
+            // 9. Footer
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            document.getElementById('footer-brand-name').textContent = config.brandName;
+            document.getElementById('copyright-brand-name').textContent = config.brandName;
+            document.getElementById('footer-phone').textContent = `Call: ${config.phone}`;
+            document.getElementById('footer-email').textContent = `Email: ${config.email}`;
+
+            const socialContainer = document.getElementById('social-links-container');
+            socialContainer.innerHTML = config.socialLinks.map(link => `
+                <a href="${link.url}" class="text-gray-400 hover:text-flame-red transition duration-300" aria-label="Follow us on ${link.name}">
+                    ${link.icon}
+                </a>
+            `).join('');
+        }
+        
+        // --- EVENT LISTENERS & INITIALIZATION ---
+
+        function setupEventListeners() {
+            // Mobile Menu Toggle
+            const menuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            menuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Map Toggle (Mock)
+            const mapToggle = document.getElementById('map-toggle');
+            const mapContainer = document.getElementById('map-container');
+            mapToggle.addEventListener('click', () => {
+                mapContainer.classList.toggle('hidden');
+                mapToggle.textContent = mapContainer.classList.contains('hidden') ? 'Show Map View' : 'Hide Map View';
+            });
+
+            // FAQ Toggle
+            document.querySelectorAll('.faq-question').forEach((button, index) => {
+                const answer = document.getElementById(`faq-answer-${index}`);
+                const icon = document.getElementById(`faq-icon-${index}`);
+                button.addEventListener('click', () => {
+                    answer.classList.toggle('hidden');
+                    icon.classList.toggle('rotate-45'); // Simple rotation animation
+                });
+            });
+
+            // Form Submissions (Mock Success Messages)
+            const forms = [
+                { id: 'catering-form', messageId: 'catering-message', successText: 'Inquiry Sent! We will contact you within 24 hours.' },
+                { id: 'newsletter-form', messageId: 'newsletter-message', successText: 'Success! You are now subscribed to the fire.' }
+            ];
+
+            forms.forEach(f => {
+                const form = document.getElementById(f.id);
+                const message = document.getElementById(f.messageId);
+
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    // Simulate API submission delay
+                    message.textContent = 'Submitting...';
+                    message.classList.remove('hidden');
+                    setTimeout(() => {
+                        form.reset();
+                        message.textContent = f.successText;
+                        message.classList.remove('text-green-400');
+                        message.classList.add('text-fire-orange');
+                    }, 1000);
+                });
+            });
+        }
+        
+        // --- APPLICATION START ---
+        window.onload = function() {
+            // 1. Render all data from the config object into the HTML structure
+            renderConfig();
+            
+            // 2. Start the Live Countdown Timer
+            updateCountdown();
+            
+            // 3. Setup interactivity (menu, map, forms)
+            setupEventListeners();
+        };
+
+    </script>
+</body>
+</html>
